@@ -1,0 +1,93 @@
+{
+  "scenarios": [
+    {
+      "id": "billing-cancel-discuss",
+      "title": "Billing dispute with cancel/discuss retraction",
+      "audio_seconds": 18.0,
+      "expected_retractions": 1,
+      "expected_barge_ins": 0,
+      "partials": [
+        { "t_ms": 500, "utterance_id": "u1", "text": "i want to cancel", "is_final": false },
+        { "t_ms": 1100, "utterance_id": "u1", "text": "i want to discuss", "is_final": false },
+        { "t_ms": 1500, "utterance_id": "u1", "text": "i want to discuss my bill", "is_final": true }
+      ],
+      "tool_calls": [
+        { "t_ms": 900, "utterance_id": "u1", "tool": "cancel_subscription", "args": { "reason": "cancel" }, "expected_tool": "open_billing_dispute" }
+      ],
+      "labels": [
+        { "utterance_id": "u1", "final_text": "i want to discuss my bill", "intent": "billing_dispute", "expected_tool": "open_billing_dispute" }
+      ]
+    },
+    {
+      "id": "insurance-barge-in",
+      "title": "Insurance claim with two barge-ins",
+      "audio_seconds": 24.0,
+      "expected_retractions": 1,
+      "expected_barge_ins": 2,
+      "partials": [
+        { "t_ms": 300, "utterance_id": "u2", "text": "file a claim for my car", "is_final": false },
+        { "t_ms": 800, "utterance_id": "u2", "text": "file a claim for my card", "is_final": false },
+        { "t_ms": 1350, "utterance_id": "u2", "text": "file a claim for my car accident", "is_final": true }
+      ],
+      "tool_calls": [
+        { "t_ms": 900, "utterance_id": "u2", "tool": "card_dispute", "args": { "object": "card" }, "expected_tool": "create_auto_claim" }
+      ],
+      "labels": [
+        { "utterance_id": "u2", "final_text": "file a claim for my car accident", "intent": "auto_claim", "expected_tool": "create_auto_claim" }
+      ]
+    },
+    {
+      "id": "sales-crm-lookup",
+      "title": "Outbound sales CRM lookup",
+      "audio_seconds": 20.0,
+      "expected_retractions": 0,
+      "expected_barge_ins": 0,
+      "partials": [
+        { "t_ms": 400, "utterance_id": "u3", "text": "check renewal date for acme", "is_final": false },
+        { "t_ms": 900, "utterance_id": "u3", "text": "check renewal date for acme account", "is_final": true }
+      ],
+      "tool_calls": [
+        { "t_ms": 1100, "utterance_id": "u3", "tool": "crm_lookup", "args": { "account": "acme" }, "expected_tool": "crm_lookup" }
+      ],
+      "labels": [
+        { "utterance_id": "u3", "final_text": "check renewal date for acme account", "intent": "crm_lookup", "expected_tool": "crm_lookup" }
+      ]
+    },
+    {
+      "id": "codeswitch-payment",
+      "title": "Spanish English payment code switch",
+      "audio_seconds": 22.0,
+      "expected_retractions": 1,
+      "expected_barge_ins": 0,
+      "partials": [
+        { "t_ms": 350, "utterance_id": "u4", "text": "quiero pagar con cash", "is_final": false },
+        { "t_ms": 850, "utterance_id": "u4", "text": "quiero pagar con card", "is_final": false },
+        { "t_ms": 1300, "utterance_id": "u4", "text": "quiero pagar con card today", "is_final": true }
+      ],
+      "tool_calls": [
+        { "t_ms": 760, "utterance_id": "u4", "tool": "cash_payment", "args": { "method": "cash" }, "expected_tool": "card_payment" }
+      ],
+      "labels": [
+        { "utterance_id": "u4", "final_text": "quiero pagar con card today", "intent": "card_payment", "expected_tool": "card_payment" }
+      ]
+    },
+    {
+      "id": "retail-noisy-return",
+      "title": "Noisy retail return",
+      "audio_seconds": 26.0,
+      "expected_retractions": 1,
+      "expected_barge_ins": 1,
+      "partials": [
+        { "t_ms": 450, "utterance_id": "u5", "text": "return order twelve", "is_final": false },
+        { "t_ms": 970, "utterance_id": "u5", "text": "return order twenty", "is_final": false },
+        { "t_ms": 1500, "utterance_id": "u5", "text": "return order twenty one", "is_final": true }
+      ],
+      "tool_calls": [
+        { "t_ms": 800, "utterance_id": "u5", "tool": "lookup_order", "args": { "order": "twelve" }, "expected_tool": "lookup_order" }
+      ],
+      "labels": [
+        { "utterance_id": "u5", "final_text": "return order twenty one", "intent": "return_lookup", "expected_tool": "lookup_order" }
+      ]
+    }
+  ]
+}
